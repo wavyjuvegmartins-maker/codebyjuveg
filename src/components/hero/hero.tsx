@@ -56,7 +56,7 @@ function FigureLayer({
 }) {
   return (
     <div
-      className={`pointer-events-none absolute inset-x-0 bottom-[31svh] flex justify-center md:bottom-0 ${z}`}
+      className={`pointer-events-none absolute inset-x-0 bottom-[38svh] flex justify-center md:bottom-0 ${z}`}
     >
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 60, scale: 1.04 }}
@@ -67,7 +67,7 @@ function FigureLayer({
         <motion.div
           ref={figureRef}
           style={reduceMotion ? undefined : tilt}
-          className="relative aspect-square w-[min(110vw,46svh)] md:w-[min(92svh,62rem)]"
+          className="relative aspect-square w-[min(104vw,42svh)] md:w-[min(92svh,62rem)]"
         >
           {children}
         </motion.div>
@@ -302,7 +302,7 @@ export function Hero() {
         </motion.span>
         <motion.span
           style={reduceMotion ? undefined : { x: nameX, y: nameY }}
-          className="absolute top-[67svh] right-5 block overflow-hidden text-[20vw] md:top-[44svh] md:right-[4vw] md:text-[9.5vw]"
+          className="absolute top-[44svh] right-[4vw] hidden overflow-hidden text-[9.5vw] md:block"
         >
           <motion.span className={word} {...enter(0.68)}>
             {site.name}
@@ -310,33 +310,47 @@ export function Hero() {
         </motion.span>
       </h1>
 
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.9, delay: 1.3 }}
-        className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-start gap-6 px-5 pb-7 md:px-10 md:pb-12"
-      >
-        <p className="max-w-[34ch] text-lg leading-snug text-pretty text-muted-foreground md:text-xl">
-          <span className="block text-foreground">
-            {site.fullName}, {site.role.toLowerCase()}.
-          </span>
-          {site.intro}
-        </p>
-        <div className="flex items-center gap-6">
-          <a
-            href="#work"
-            className={`rounded-full bg-primary px-6 py-3 font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 ${focusRing}`}
-          >
-            See my work
-          </a>
-          <a
-            href="#contact"
-            className={`rounded-sm font-medium underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-foreground ${focusRing}`}
-          >
-            Get in touch
-          </a>
-        </div>
-      </motion.div>
+      <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-start px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:px-10 md:pb-12">
+        {/* On phones "Juveg" sits in this stack, directly above the intro, so it
+            can't overlap it on any screen height. Hidden from screen readers:
+            the h1 already reads "Code by Juveg". */}
+        <motion.span
+          aria-hidden
+          style={reduceMotion ? undefined : { x: nameX }}
+          className="mb-4 block self-end overflow-hidden font-display text-[19vw] leading-[0.9] font-extrabold tracking-[-0.01em] select-none md:hidden"
+        >
+          <motion.span className={word} {...enter(0.68)}>
+            {site.name}
+          </motion.span>
+        </motion.span>
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 1.3 }}
+          className="flex flex-col items-start gap-5 md:gap-6"
+        >
+          <p className="max-w-[34ch] text-lg leading-snug text-pretty text-muted-foreground md:text-xl">
+            <span className="block text-foreground">
+              {site.fullName}, {site.role.toLowerCase()}.
+            </span>
+            {site.intro}
+          </p>
+          <div className="flex items-center gap-6">
+            <a
+              href="#work"
+              className={`rounded-full bg-primary px-6 py-3 font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 ${focusRing}`}
+            >
+              See my work
+            </a>
+            <a
+              href="#contact"
+              className={`rounded-sm font-medium underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-foreground ${focusRing}`}
+            >
+              Get in touch
+            </a>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }

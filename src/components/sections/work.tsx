@@ -35,7 +35,7 @@ export function Work() {
   });
 
   return (
-    <section id="work" className="relative px-5 py-28 md:px-10 md:py-40">
+    <section id="work" className="relative px-5 pt-16 pb-28 md:px-10 md:py-40">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 md:mb-20">
         <h2 className="font-display text-[14vw] leading-[0.9] font-extrabold tracking-[-0.01em] md:text-[7vw]">
           <RiseIn>Selected work</RiseIn>
