@@ -9,6 +9,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { about } from "@/lib/site";
+import { RiseIn } from "@/components/rise-in";
 
 const words = about.statement.split(" ");
 
@@ -27,7 +28,7 @@ export function About() {
       className="grid gap-12 px-5 py-28 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-10 md:px-10 md:py-40"
     >
       <h2 className="font-display text-[14vw] leading-[0.9] font-extrabold tracking-[-0.01em] md:text-[7vw]">
-        About
+        <RiseIn>About</RiseIn>
       </h2>
 
       <div>

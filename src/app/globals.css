@@ -133,11 +133,6 @@
   html {
     @apply font-sans;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
 }
 /* Theme switch: the new theme is revealed as a circle growing from the toggle
    (see theme-toggle.tsx), so the default cross-fade is turned off. */

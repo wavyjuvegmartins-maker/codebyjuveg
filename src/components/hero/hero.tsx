@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -13,10 +14,9 @@ import {
 } from "motion/react";
 import { site } from "@/lib/site";
 
-// In dark mode the full photo is the backdrop; in light mode it's the figure
-// cut out of it. The hat and chrome face are stacked on top of either and
-// carry the liquid-chrome ripple and the cursor's shine.
-const PLATE_SRC = "/hero/noir-plate.webp";
+// The figure is cut out of its photo, so it sits straight on the page colour in
+// both themes. The hat and chrome face are stacked on top and carry the
+// liquid-chrome ripple and the cursor's shine.
 const FIGURE_SRC = "/hero/noir-figure.webp";
 // On desktop the suit runs solid black off the bottom of the screen. On mobile
 // the figure ends above the intro text, so it fades out there instead.
@@ -86,15 +86,10 @@ export function Hero() {
   // Pointer position across the hero, normalised to -1..1.
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  // Pointer position in px, for the flashlight that follows the cursor.
-  const gx = useMotionValue(0);
-  const gy = useMotionValue(0);
 
   const spring = { stiffness: 90, damping: 20, mass: 0.7 };
   const sx = useSpring(px, spring);
   const sy = useSpring(py, spring);
-  const lampX = useSpring(gx, { stiffness: 60, damping: 18 });
-  const lampY = useSpring(gy, { stiffness: 60, damping: 18 });
 
   const tilt = {
     rotateY: useTransform(sx, [-1, 1], [-12, 12]),
@@ -116,15 +111,25 @@ export function Hero() {
   const pointer = useRef({ x: 0, y: 0, active: false, speed: 0 });
   const coarse = useRef(false);
   const ripple = useRef(RIPPLE_REST);
+  // Phone tilt (where the browser shares it without a permission prompt).
+  const orientation = useRef<{ x: number; y: number; at: number; base?: number }>({ x: 0, y: 0, at: 0 });
+  // Nothing animates while the hero is scrolled out of view.
+  const inView = useInView(sectionRef, { margin: "0px 0px -10% 0px" });
 
   useEffect(() => {
     coarse.current = window.matchMedia("(pointer: coarse)").matches;
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (rect) {
-      gx.jump(rect.width / 2);
-      gy.jump(rect.height * 0.45);
-    }
-  }, [gx, gy]);
+    if (!coarse.current) return;
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      const o = orientation.current;
+      o.base ??= e.beta;
+      o.x = Math.max(-1, Math.min(1, e.gamma / 30));
+      o.y = Math.max(-1, Math.min(1, (e.beta - o.base) / 30));
+      o.at = performance.now();
+    };
+    window.addEventListener("deviceorientation", onTilt);
+    return () => window.removeEventListener("deviceorientation", onTilt);
+  }, []);
 
   function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
@@ -138,8 +143,6 @@ export function Hero() {
     p.active = true;
     px.set((x / rect.width) * 2 - 1);
     py.set((y / rect.height) * 2 - 1);
-    gx.set(x);
-    gy.set(y);
   }
 
   function handlePointerLeave() {
@@ -153,11 +156,16 @@ export function Hero() {
       displaceRef.current?.setAttribute("scale", "0");
       return;
     }
+    if (!inView) return;
 
-    // No mouse to follow on touch screens, so the figure drifts on its own.
+    // No mouse on touch screens: follow the phone's tilt, or drift on its own.
+    // The ripple filter is skipped there (it's hidden in CSS) to keep scrolling smooth.
     if (coarse.current) {
-      px.set(Math.sin(t / 2600) * 0.35);
-      py.set(Math.sin(t / 3700) * 0.25);
+      const o = orientation.current;
+      const tilting = performance.now() - o.at < 1000;
+      px.set(tilting ? o.x : Math.sin(t / 2600) * 0.35);
+      py.set(tilting ? o.y : Math.sin(t / 3700) * 0.25);
+      return;
     }
 
     // The chrome turns liquid as the cursor nears the face, and with how fast it moves.
@@ -229,15 +237,8 @@ export function Hero() {
         </filter>
       </svg>
 
-      {/* Backdrop: the photo dissolving into the page, or the cut-out figure and its shadow */}
+      {/* Backdrop: the cut-out figure, plus a soft shadow in light mode */}
       <FigureLayer z="z-0" tilt={tilt} reduceMotion={reduceMotion}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={PLATE_SRC}
-          alt=""
-          draggable={false}
-          className="absolute inset-0 hidden size-full [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,black_58%,transparent_100%)] dark:block"
-        />
         <motion.div
           aria-hidden
           style={reduceMotion ? undefined : { x: shadowX, y: shadowY }}
@@ -256,18 +257,9 @@ export function Hero() {
           src={FIGURE_SRC}
           alt=""
           draggable={false}
-          className={`absolute inset-0 size-full dark:hidden ${MOBILE_FADE}`}
+          className={`absolute inset-0 size-full ${MOBILE_FADE}`}
         />
       </FigureLayer>
-
-      {/* A dim flashlight that follows the cursor across the backdrop */}
-      <motion.div
-        aria-hidden
-        style={{ x: lampX, y: lampY }}
-        className="pointer-events-none absolute top-0 left-0 z-[5] hidden dark:block"
-      >
-        <div className="size-[36rem] -translate-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.09),transparent_65%)] mix-blend-screen max-md:size-[24rem]" />
-      </motion.div>
 
       {/* Front: hat and chrome face, catching a light that follows the cursor */}
       <FigureLayer z="z-20" tilt={tilt} reduceMotion={reduceMotion} figureRef={figureRef}>
@@ -284,7 +276,7 @@ export function Hero() {
           alt=""
           draggable={false}
           style={{ maskImage: FACE_MASK }}
-          className="absolute inset-0 size-full [filter:url(#liquid-chrome)]"
+          className="absolute inset-0 size-full [filter:url(#liquid-chrome)] pointer-coarse:hidden"
         />
         <motion.div
           aria-hidden

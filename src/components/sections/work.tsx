@@ -11,9 +11,11 @@ import {
   useVelocity,
 } from "motion/react";
 import { cn } from "@/lib/utils";
+import { RiseIn } from "@/components/rise-in";
+import { WorkCarousel } from "@/components/sections/work-carousel";
 import { projects, type Project } from "@/lib/site";
 
-const domain = (href: string) => new URL(href).hostname.replace(/^www./, "");
+const domain = (href: string) => new URL(href).hostname.replace(/^www\./, "");
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
@@ -36,11 +38,16 @@ export function Work() {
     <section id="work" className="relative px-5 py-28 md:px-10 md:py-40">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 md:mb-20">
         <h2 className="font-display text-[14vw] leading-[0.9] font-extrabold tracking-[-0.01em] md:text-[7vw]">
-          Selected work
+          <RiseIn>Selected work</RiseIn>
         </h2>
         <p className="text-muted-foreground md:text-lg">
           {projects.length} live projects
         </p>
+      </div>
+
+      {/* Phones: swipeable cards. Larger screens: the list with a hover preview. */}
+      <div className="md:hidden">
+        <WorkCarousel />
       </div>
 
       <ul
@@ -49,7 +56,7 @@ export function Work() {
           y.set(e.clientY);
         }}
         onPointerLeave={() => setActive(null)}
-        className="border-t border-foreground/15"
+        className="hidden border-t border-foreground/15 md:block"
       >
         {projects.map((project, i) => {
           const external = project.href.startsWith("http");
@@ -65,6 +72,7 @@ export function Work() {
                 href={project.href}
                 {...(external && { target: "_blank", rel: "noopener noreferrer" })}
                 onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
                   // First hover: place the card at the cursor instead of springing in from a corner.
                   if (active === null) {
                     x.jump(e.clientX);
@@ -74,10 +82,25 @@ export function Work() {
                   }
                   setActive(i);
                 }}
-                onFocus={() => setActive(i)}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && setActive(i)}
                 onBlur={() => setActive(null)}
                 className={`group grid gap-3 py-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_11rem] md:items-baseline md:gap-10 md:py-11 ${focusRing}`}
               >
+                {/* No hover on touch screens, so the screenshot sits in the row instead */}
+                {project.image && (
+                  <span className="mb-3 block aspect-[16/10] overflow-hidden rounded-md bg-foreground/5 [@media(hover:hover)]:hidden">
+                    <motion.img
+                      src={project.image}
+                      alt=""
+                      loading="lazy"
+                      initial={reduceMotion ? false : { scale: 1.12 }}
+                      whileInView={{ scale: 1 }}
+                      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="size-full object-cover object-top"
+                    />
+                  </span>
+                )}
                 <span className="font-display text-4xl leading-none font-bold tracking-[-0.01em] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 md:text-6xl">
                   {project.title}
                 </span>

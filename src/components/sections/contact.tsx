@@ -1,5 +1,6 @@
 import { ContactForm } from "@/components/sections/contact-form";
 import { ContactMethods } from "@/components/sections/contact-methods";
+import { RiseIn } from "@/components/rise-in";
 import { site } from "@/lib/site";
 
 const focusRing =
@@ -11,7 +12,7 @@ export function Contact() {
   return (
     <section id="contact" className="px-5 pt-28 md:px-10 md:pt-40">
       <h2 className="max-w-[12ch] font-display text-[15vw] leading-[0.9] font-extrabold tracking-[-0.01em] md:text-[9vw]">
-        Let&apos;s talk
+        <RiseIn>Let&apos;s talk</RiseIn>
       </h2>
 
       <div className="mt-14 grid gap-16 md:mt-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-10">
@@ -40,11 +41,9 @@ export function Contact() {
         <ContactForm />
       </div>
 
-      <footer className="mt-28 flex flex-wrap items-center justify-between gap-4 border-t border-foreground/15 py-8 text-sm text-muted-foreground md:mt-40">
+      {/* Bottom padding leaves room for the floating back-to-top button */}
+      <footer className="mt-28 border-t border-foreground/15 pt-8 pb-24 text-sm text-muted-foreground md:mt-40 md:pb-10">
         <p>© {site.fullName}</p>
-        <a href="#top" className={`rounded-sm transition-colors hover:text-foreground ${focusRing}`}>
-          Back to top
-        </a>
       </footer>
     </section>
   );

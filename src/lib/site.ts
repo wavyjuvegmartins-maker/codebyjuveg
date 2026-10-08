@@ -21,8 +21,10 @@ export type Project = {
   summary: string;
   stack: string[];
   href: string;
-  /** Screenshot shown in the hover preview (16:10). */
+  /** Desktop screenshot shown in the hover preview (16:10). */
   image?: string;
+  /** Phone screenshot used in the mobile project cards (3:5). */
+  mobileImage?: string;
 };
 
 export const projects: Project[] = [
@@ -34,6 +36,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "Admin portal", "Vercel"],
     href: "https://enviatracking-5p5c.vercel.app/",
     image: "/work/envia.webp",
+    mobileImage: "/work/envia-mobile.webp",
   },
   {
     title: "West Finance Trust",
@@ -43,6 +46,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "Auth", "Vercel"],
     href: "https://westfinacetrust.com/",
     image: "/work/westfinance.webp",
+    mobileImage: "/work/westfinance-mobile.webp",
   },
   {
     title: "Saglev",
@@ -52,6 +56,7 @@ export const projects: Project[] = [
     stack: ["React", "Vite", "Netlify"],
     href: "https://saglevrebuild.netlify.app/",
     image: "/work/saglev.webp",
+    mobileImage: "/work/saglev-mobile.webp",
   },
 ];
 
