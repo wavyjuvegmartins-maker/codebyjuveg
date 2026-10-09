@@ -19,10 +19,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Code by Juveg | Ikesinachi Martins, full-stack developer";
+const description =
+  "Ikesinachi Martins (Juveg) is a full-stack developer building complete web products, from the database to the last pixel.";
+
+// The preview image comes from opengraph-image.png and twitter-image.png in
+// this folder; metadataBase turns their paths into full URLs for link previews.
 export const metadata: Metadata = {
-  title: "Code by Juveg | Ikesinachi Martins, full-stack developer",
-  description:
-    "Ikesinachi Martins (Juveg) is a full-stack developer building complete web products, from the database to the last pixel.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://codebyjuveg.vercel.app"),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Code by Juveg",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
