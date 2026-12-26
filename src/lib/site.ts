@@ -29,6 +29,26 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "AllChow",
+    kind: "Food marketplace",
+    summary:
+      "Food ordering for campuses and towns in Abia State, Nigeria. Students order from local kitchens, pay online and get it delivered, while vendors run their menu, orders and earnings from their phones.",
+    stack: ["Next.js", "Supabase", "Paystack"],
+    href: "https://allchow.com/",
+    image: "/work/allchow.webp",
+    mobileImage: "/work/allchow-mobile.webp",
+  },
+  {
+    title: "Esther Nnakire",
+    kind: "Data analyst portfolio",
+    summary:
+      "A portfolio for a data analyst, built around interactive 3D charts you can turn and explore. Each project walks through the problem, the approach and the result, with dashboards that open full size.",
+    stack: ["Next.js", "Three.js", "Vercel"],
+    href: "https://esther-nnakire.vercel.app/",
+    image: "/work/esther.webp",
+    mobileImage: "/work/esther-mobile.webp",
+  },
+  {
     title: "Envia",
     kind: "Logistics platform",
     summary:
